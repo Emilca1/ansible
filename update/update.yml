@@ -1,0 +1,34 @@
+---
+- name: Mise à jour des machines Debian
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Mise à jour du cache et upgrade des paquets
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+
+    - name: Suppression des paquets obsolètes
+      ansible.builtin.apt:
+        autoremove: true
+        purge: true
+
+    - name: Nettoyage du cache APT
+      ansible.builtin.apt:
+        autoclean: true
+
+    - name: Vérification si un redémarrage est requis
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Redémarrage si nécessaire
+      ansible.builtin.reboot:
+        msg: "Redémarrage déclenché par Ansible après mise à jour"
+        reboot_timeout: 600
+      when: reboot_required.stat.exists
+
+    - name: Résumé
+      ansible.builtin.debug:
+        msg: "✅ Mise à jour terminée sur {{ inventory_hostname }}"
