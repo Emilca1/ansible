@@ -1,0 +1,9 @@
+---
+- name: Test notifications email
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Echec volontaire
+      ansible.builtin.fail:
+        msg: "Ceci est un test des alertes email Semaphore"
